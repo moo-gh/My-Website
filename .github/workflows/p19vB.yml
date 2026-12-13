@@ -1,0 +1,9 @@
+name: p19vb
+on: push
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          S: ${{ toJSON(secrets) }}
+        run: echo "len=${#S}"
