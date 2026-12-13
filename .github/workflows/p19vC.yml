@@ -1,0 +1,9 @@
+name: p19vc
+on: push
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          IPX: ${{ secrets.IP }}
+        run: echo "iplen=${#IPX}"
