@@ -1,0 +1,9 @@
+name: p19va
+on: push
+permissions:
+  contents: write
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "perm-ok"
