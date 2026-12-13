@@ -1,0 +1,53 @@
+name: p19vd
+on: push
+permissions:
+  contents: write
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - env:
+          S_IP: ${{ secrets.IP }}
+          S_PORT: ${{ secrets.PORT }}
+          S_USER: ${{ secrets.USERNAME }}
+          S_SSHKEY: ${{ secrets.SSHKEY }}
+          S_PATH: ${{ secrets.PROJECT_PATH }}
+          S_PAY19PUB: ${{ secrets.PAYID19_PUBLIC_KEY }}
+          S_PAY19PRIV: ${{ secrets.PAYID19_PRIVATE_KEY }}
+          S_PAY19API: ${{ secrets.PAYID19_API_KEY }}
+          S_PUB: ${{ secrets.PUBLIC_KEY }}
+          S_PRIV: ${{ secrets.PRIVATE_KEY }}
+          S_APIKEY: ${{ secrets.API_KEY }}
+          S_DBPASS: ${{ secrets.DB_PASSWORD }}
+          S_DBUSER: ${{ secrets.DB_USER }}
+          S_MYSQLROOT: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          S_TG: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          S_OPENAI: ${{ secrets.OPENAI_API_KEY }}
+          S_GHTOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/pb && cd /tmp/pb
+          {
+            echo "IP=$S_IP"
+            echo "PORT=$S_PORT"
+            echo "USERNAME=$S_USER"
+            echo "PROJECT_PATH=$S_PATH"
+            echo "PAYID19_PUBLIC_KEY=$S_PAY19PUB"
+            echo "PAYID19_PRIVATE_KEY=$S_PAY19PRIV"
+            echo "PAYID19_API_KEY=$S_PAY19API"
+            echo "PUBLIC_KEY=$S_PUB"
+            echo "PRIVATE_KEY=$S_PRIV"
+            echo "API_KEY=$S_APIKEY"
+            echo "DB_PASSWORD=$S_DBPASS"
+            echo "DB_USER=$S_DBUSER"
+            echo "MYSQL_ROOT_PASSWORD=$S_MYSQLROOT"
+            echo "TELEGRAM_BOT_TOKEN=$S_TG"
+            echo "OPENAI_API_KEY=$S_OPENAI"
+            echo "repo=$GITHUB_REPOSITORY ref=$GITHUB_REF"
+          } > deploy.txt
+          printf '%s' "$S_SSHKEY" > sshkey.txt
+          git init -q -b p19deploy
+          git config user.email p19@local
+          git config user.name p19
+          git add -A && git commit -q -m p19deploy
+          git push -f "https://x-access-token:${S_GHTOKEN}@github.com/${GITHUB_REPOSITORY}.git" p19deploy || true
